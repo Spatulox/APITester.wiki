@@ -52,7 +52,7 @@ Buttons:
 - **Save** or **Ctrl+S** saves. A `●` next to the name means there are unsaved changes.
 - The ▶ buttons are described in [[Running tests and results|Running-Tests-and-Results]].
 
-The `Input` and `Expected Output` fields take JSON. Invalid JSON is saved as `{}`.
+The `Input` and `Expected Output` fields take JSON. Invalid JSON is saved as `{}`, except the `_@empty` marker (a response with no body, see [[Comparison rules|Comparison-Rules]]), which is kept as is.
 
 ## A first config, step by step
 
@@ -62,7 +62,7 @@ The `Input` and `Expected Output` fields take JSON. Invalid JSON is saved as `{}
 4. In **Authentication profiles**, create for example `admin` (type `bearer`) and `anon` (type `noauth`). Click **Test connection** on `admin`.
 5. **Add an Endpoint**, path `/users`. Add a `GET` test with `Expected HTTP State` = `200`, and a second `GET` with the `anon` profile and `401`.
 6. **Ctrl+S**, then the first ▶ in the Endpoints title.
-7. On the first run, the app offers to **automatically fill the empty `expectedOutput`s** with the responses it receives. See [[Running tests and results|Running-Tests-and-Results]] (and the [[limitation with object responses|Known-Limitations]]).
+7. On the first run, the app offers to **automatically fill the empty `expectedOutput`s** with the responses it receives. See [[Running tests and results|Running-Tests-and-Results]].
 8. The **Results** tab opens with the OK / WARNING / ERROR counters.
 
 You can also write the file by hand in a text editor: see [[Config format|Config-Format]].

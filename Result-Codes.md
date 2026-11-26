@@ -7,9 +7,10 @@ Results show the names below. The same numeric codes exist on the Go side (`src/
 | Code | Name | When |
 |---|---|---|
 | 1 | `Error` | Generic error. |
-| 2 | `ErrorNoContent` | Empty response while an `expectedOutput` is set. |
+| 2 | `ErrorNoContent` | Response with no body while an `expectedOutput` (other than `"_@empty"`) is set. |
 | 3 | `ErrorWrongHttpStatusRange` | HTTP status in another hundred than the expected one (`200` / `403`). |
 | 4 | `ErrorMissingKeyValue` | A key of `expectedOutput` is missing from the response. |
+| 6 | `ErrorUnexpectedResponse` | `expectedOutput` is `"_@empty"` / `"_@nothing"` but the response has a body. |
 | 9 | `ErrorInvalidExpectedJSON` | `expectedOutput` can't be used (array holding something other than objects…). |
 | 10 | `ErrorInvalidAPIJSON` | The response is not JSON, or not in the expected shape. The raw body is shown. |
 | 14 | `ErrorExpectedOrActualOuputNotMatch` | Arrays of different lengths, or array vs object. |
@@ -18,7 +19,7 @@ Results show the names below. The same numeric codes exist on the Go side (`src/
 | 400–511 | `ErrorBadRequest`, `ErrorUnauthorized`, `ErrorForbidden`, `ErrorNotFound`… | The received HTTP status (≥ 401) is not in the expected hundred. The name matches the received status. |
 | 408 | `ErrorTimeout` | Also used when no response arrives within 10 s or the server can't be reached. |
 
-Codes 5 to 8 and 11 to 13 (`ErrorIncorrectKeyValue`, `ErrorUnexpectedResponse`, `ErrorInvalidJSON`, `ErrorInvalidInputJSON`, `ErrorNetwork`, `ErrorHTTP`, `ErrorConnectionRefused`) exist but are not produced at the moment.
+Codes 5, 7, 8 and 11 to 13 (`ErrorIncorrectKeyValue`, `ErrorInvalidJSON`, `ErrorInvalidInputJSON`, `ErrorNetwork`, `ErrorHTTP`, `ErrorConnectionRefused`) exist but are not produced at the moment.
 
 ## Warnings (WARNING tab)
 

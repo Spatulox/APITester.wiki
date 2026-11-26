@@ -1,6 +1,6 @@
 # Comparison rules
 
-For each test, APITester sends the request, then compares, in this order: the HTTP status, then the JSON body. The first error stops the comparison.
+For each test, APITester sends the request, then compares, in this order: the HTTP status, then the body. The first error stops the comparison.
 
 ## 1. Before comparing
 
@@ -9,12 +9,10 @@ For each test, APITester sends the request, then compares, in this order: the HT
 | Method other than GET/POST/PUT/PATCH/DELETE | ERROR `ErrorUnknownMethod` (16), nothing is sent |
 | Authentication impossible | ERROR `ErrorAuthFailed` (15) |
 | No response (10 s timeout, server unreachable) | ERROR `ErrorTimeout` (408) |
-| Empty response body | see [Empty response body](#empty-response-body) |
-| Body is not JSON | ERROR `ErrorInvalidAPIJSON` (10) |
 
 ## 2. HTTP status
 
-`expectedHttpState` is compared to the received status **by hundred** (2xx, 3xx, 4xx, 5xx):
+The status is **always** checked, whether the response has a body or not. `expectedHttpState` is compared to the received status **by hundred** (2xx, 3xx, 4xx, 5xx):
 
 | Expected | Received | Result |
 |---|---|---|
@@ -25,9 +23,25 @@ For each test, APITester sends the request, then compares, in this order: the HT
 | `403` | `200` | ERROR `ErrorWrongHttpStatusRange` (3) |
 | empty or non-numeric | (any) | WARNING `WarningUnknownExpectedHttpStatus`, comparison goes on |
 
-The `403` / `200` row matters most for a permission test: a `user` getting `200` where `403` is expected is an **ERROR**.
+The `403` / `200` row matters most for a permission test: a `user` getting `200` where `403` is expected is an **ERROR**, with or without a response body.
 
-## 3. JSON body
+## 3. Empty response body
+
+When the status check passes and the response has no body:
+
+| `expectedOutput` | Result |
+|---|---|
+| absent, `null`, `{}`, `""` | OK |
+| `"_@empty"` or `"_@nothing"` | OK |
+| anything else | ERROR `ErrorNoContent` (2) |
+
+Use `"_@empty"` to state explicitly that an endpoint returns nothing (typically a `204` on `DELETE`). In the editor, type `_@empty` in the Expected Output field, with or without quotes.
+
+If `expectedOutput` is `"_@empty"` / `"_@nothing"` and the response **does** have a body: ERROR `ErrorUnexpectedResponse` (6).
+
+## 4. JSON body
+
+A body that is not JSON gives ERROR `ErrorInvalidAPIJSON` (10); the raw body is shown in the results.
 
 ### Empty `expectedOutput`
 
@@ -67,12 +81,3 @@ ERROR `ErrorExpectedOrActualOuputNotMatch` (14), unless the received array is em
 ### Exact match
 
 If the response JSON text is identical to the serialized `expectedOutput`, the test is OK with no further check.
-
-## Empty response body
-
-| `expectedOutput` | Result |
-|---|---|
-| absent / `null` | OK, **without comparing the HTTP status** (see [[Known limitations|Known-Limitations]]) |
-| `{}`, `"_@empty"`, or any other value | ERROR `ErrorNoContent` (2) |
-
-The `_@empty` / `_@nothing` marker, meant to say "this endpoint returns nothing", does not currently work: see [[Known limitations|Known-Limitations]].

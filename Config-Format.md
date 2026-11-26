@@ -77,7 +77,7 @@ The same `path` can appear in several endpoints.
 | `method` | string | `GET`, `POST`, `PUT`, `PATCH` or `DELETE` (case-insensitive). Any other method is not sent and gives the `ErrorUnknownMethod` (16) error. |
 | `input` | JSON | Request body, sent as `application/json`. Also sent with a `GET` if present. **Never sent with `DELETE`.** |
 | `expectedHttpState` | string | Expected HTTP status, **as a string**: `"200"`, `"403"`… Empty or non-numeric: `WarningUnknownExpectedHttpStatus` warning. |
-| `expectedOutput` | JSON | Expected body: an object, an array of objects, or a string. See [[Comparison rules|Comparison-Rules]]. |
+| `expectedOutput` | JSON | Expected body: an object, an array of objects, or `"_@empty"` for no body. See [[Comparison rules|Comparison-Rules]]. |
 | `authProfile` | string | Name of the profile to use. Empty: `defaultAuthProfile`. An unknown name gives `ErrorAuthFailed` (15). |
 
 ### Writing `expectedOutput`
@@ -85,7 +85,10 @@ The same `path` can appear in several endpoints.
 - **Object** `{ ... }`: the response must be an object containing at least these keys.
 - **Array** `[ {...}, {...} ]`: the response must be an array **of the same length**, compared item by item. Each item must be an object.
 - Only put the keys that matter: a key missing from the response is an ERROR, an extra key is only a WARNING.
-- Left empty (`{}` or absent): the body is not checked and the test ends in WARNING `WarningUnknownExpectedOutput` (except for an empty response body, see [[Known limitations|Known-Limitations]]).
+- **`"_@empty"`** (or `"_@nothing"`): the response must have **no body** (e.g. `204 No Content`). A body is an ERROR.
+- Left empty (`{}` or absent): the body is not checked. A response with a body ends in WARNING `WarningUnknownExpectedOutput`; a response without a body is OK.
+
+The HTTP status is checked in every case.
 
 Details are in [[Comparison rules|Comparison-Rules]].
 
